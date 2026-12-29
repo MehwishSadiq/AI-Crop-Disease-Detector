@@ -22,14 +22,13 @@ jobs:
       - name: Push project to Hugging Face Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::Repository secret HF_TOKEN is missing."
             exit 1
           fi
 
-          SPACE_REPO="${HF_SPACE_REPO:-MehwishSadiq/AI-Crop-Disease-Detector}"
+          SPACE_REPO="Mehwish213/AI-Crop-Disease-Detector"
           HF_USERNAME="${SPACE_REPO%%/*}"
           echo "Syncing to $SPACE_REPO"
 

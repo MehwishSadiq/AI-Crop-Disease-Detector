@@ -28,3 +28,9 @@ python app.py
 
 Upload a clear leaf image, select crop type, growth stage, and recent weather,
 then click **Diagnose Disease**.
+
+## Automatic Hugging Face deployment
+
+Pushing commits to the GitHub `main` branch runs the GitHub Actions workflow,
+which syncs the repository to the Hugging Face Space
+`Mehwish213/AI-Crop-Disease-Detector`.
