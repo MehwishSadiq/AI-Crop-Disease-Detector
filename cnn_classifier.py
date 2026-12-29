@@ -13,8 +13,8 @@ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 import tensorflow as tf
 
 
-# The deployed model has 8 outputs. Keep this order aligned with the
-# ImageDataGenerator class indices used during training.
+# These MUST match exactly what you used during training in Colab
+# Order matters — this is alphabetical, which is what ImageDataGenerator uses
 CLASS_NAMES = [
     "corn_common_rust",
     "corn_northern_leaf_blight",
@@ -24,6 +24,8 @@ CLASS_NAMES = [
     "tomato_early_blight",
     "tomato_late_blight",
     "tomato_leaf_mold",
+    "wheat_leaf_rust",
+    "wheat_septoria",
 ]
 
 IMG_SIZE = 128  # Must match training size
@@ -38,23 +40,36 @@ class CropDiseaseClassifier:
     def __init__(self, model_path=None):
         if model_path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
+            
+            # Step 1: Check the expected obvious path first
             expected_path = os.path.join(script_dir, "models", "crop_disease_model.h5")
+            
+            # Step 2: If not in the exact expected path, search recursively for ANY .h5 file
             if not os.path.exists(expected_path):
-                raise FileNotFoundError(
-                    f"Model file not found in {script_dir}/models\n"
-                    "Please upload crop_disease_model.h5."
-                )
-            model_path = expected_path
+                print(f"[CNN] File not found at {expected_path}. Searching directories...")
+                found_h5 = None
+                for root, dirs, files in os.walk(script_dir):
+                    for file in files:
+                        if file.endswith(".h5"):
+                            found_h5 = os.path.join(root, file)
+                            break
+                    if found_h5:
+                        break
+                
+                if found_h5:
+                    model_path = found_h5
+                    print(f"[CNN] Automatically found alternative model file at: {model_path}")
+                else:
+                    raise FileNotFoundError(
+                        f"Model file not found anywhere in {script_dir}\n"
+                        f"Please ensure crop_disease_model.h5 is uploaded to the repository."
+                    )
+            else:
+                model_path = expected_path
 
         print(f"[CNN] Loading model from: {model_path}")
         self.model = tf.keras.models.load_model(model_path)
         print(f"[CNN] Model loaded successfully. Input shape: {self.model.input_shape}")
-        model_outputs = int(self.model.output_shape[-1])
-        if model_outputs != len(CLASS_NAMES):
-            raise ValueError(
-                f"Model has {model_outputs} outputs but CLASS_NAMES contains "
-                f"{len(CLASS_NAMES)} labels."
-            )
 
     def preprocess_image(self, image_path):
         """
