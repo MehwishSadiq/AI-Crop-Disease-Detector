@@ -13,8 +13,8 @@ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 import tensorflow as tf
 
 
-# These MUST match exactly what you used during training in Colab
-# Order matters — this is alphabetical, which is what ImageDataGenerator uses
+# The deployed model has 8 outputs. Keep this order aligned with the
+# ImageDataGenerator class indices used during training.
 CLASS_NAMES = [
     "corn_common_rust",
     "corn_northern_leaf_blight",
@@ -24,8 +24,6 @@ CLASS_NAMES = [
     "tomato_early_blight",
     "tomato_late_blight",
     "tomato_leaf_mold",
-    "wheat_leaf_rust",
-    "wheat_septoria",
 ]
 
 IMG_SIZE = 128  # Must match training size
@@ -70,6 +68,12 @@ class CropDiseaseClassifier:
         print(f"[CNN] Loading model from: {model_path}")
         self.model = tf.keras.models.load_model(model_path)
         print(f"[CNN] Model loaded successfully. Input shape: {self.model.input_shape}")
+        model_outputs = int(self.model.output_shape[-1])
+        if model_outputs != len(CLASS_NAMES):
+            raise ValueError(
+                f"Model has {model_outputs} outputs but CLASS_NAMES contains "
+                f"{len(CLASS_NAMES)} labels."
+            )
 
     def preprocess_image(self, image_path):
         """

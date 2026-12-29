@@ -1,4 +1,3 @@
-import os
 import gradio as gr
 from cnn_classifier import CropDiseaseClassifier
 from expert_engine import CropDiseaseExpert
@@ -13,7 +12,7 @@ try:
     expert = CropDiseaseExpert()
     expert_loaded = True
 except Exception as e:
-    print(f"[ERROR] PROLOG engine failed to load: {e}")
+    print(f"[ERROR] Expert engine failed to load: {e}")
 
 try:
     classifier = CropDiseaseClassifier()
@@ -31,7 +30,7 @@ def diagnose(image_path, crop_type, growth_stage, weather):
         return "❌ **CNN Model Error:** The model is not loaded. Ensure `crop_disease_model.h5` is in the `models/` directory."
     
     if not expert_loaded:
-        return "❌ **PROLOG Engine Error:** SWI-Prolog is missing or `knowledge_base.pl` is not found."
+        return "❌ **Expert Engine Error:** The crop guidance engine could not be loaded."
     
     try:
         # Step 1: Predict Disease
@@ -41,7 +40,7 @@ def diagnose(image_path, crop_type, growth_stage, weather):
         is_confident = cnn_result["is_confident"]
         
         # Step 2: Expert Reasoning
-        prolog_result = expert.get_diagnosis(disease, growth_stage, weather)
+        expert_result = expert.get_diagnosis(disease, growth_stage, weather)
         
         # Step 3: Format Output neatly as Markdown
         md = f"### 🔍 Diagnosis Results\n\n"
@@ -62,12 +61,12 @@ def diagnose(image_path, crop_type, growth_stage, weather):
                 md += f"- {alt_name} ({alt_conf})\n"
             md += "\n"
         
-        if prolog_result["description"]:
-            md += f"**Description:** {prolog_result['description']}\n\n"
+        if expert_result["description"]:
+            md += f"**Description:** {expert_result['description']}\n\n"
             
         # Urgency
-        urgency_level = prolog_result["urgency_level"]
-        urgency_label = prolog_result["urgency_label"]
+        urgency_level = expert_result["urgency_level"]
+        urgency_label = expert_result["urgency_label"]
         if urgency_level >= 3:
             md += f"### 🔴 Urgency: {urgency_label}\n\n"
         elif urgency_level >= 2:
@@ -79,7 +78,7 @@ def diagnose(image_path, crop_type, growth_stage, weather):
         
         # Treatments
         md += "### 💊 Recommended Treatments\n"
-        treatments = prolog_result["treatments"]
+        treatments = expert_result["treatments"]
         if treatments:
             for i, t in enumerate(treatments, 1):
                 name = t["name"].replace("_", " ").title()
@@ -93,7 +92,7 @@ def diagnose(image_path, crop_type, growth_stage, weather):
         
         # Preventions
         md += "### 🛡️ Preventive Actions\n"
-        preventions = prolog_result["preventions"]
+        preventions = expert_result["preventions"]
         if preventions:
             for i, p in enumerate(preventions, 1):
                 md += f"{i}. **{p['action']}**\n"
@@ -107,15 +106,15 @@ def diagnose(image_path, crop_type, growth_stage, weather):
         return f"❌ **Error during diagnosis:**\n{str(e)}"
 
 # Layout
-with gr.Blocks(title="Smart Crop Disease Detector", theme=gr.themes.Base()) as demo:
-    gr.Markdown("# 🌿 Smart Crop Disease Detector\nUpload a leaf photo, select the farm conditions, and get a treatment plan powered by a CNN + PROLOG.")
+with gr.Blocks(title="Smart Crop Disease Detector") as demo:
+    gr.Markdown("# 🌿 Smart Crop Disease Detector\nUpload a leaf photo, select the farm conditions, and get a treatment plan powered by CNN-based image classification and a rule-based expert engine.")
     
     with gr.Row():
         with gr.Column(scale=1):
             image_input = gr.Image(type="filepath", label="Upload Leaf Photo")
             
             crop_input = gr.Dropdown(
-                choices=["tomato", "potato", "corn", "wheat"],
+                choices=["tomato", "potato", "corn"],
                 value="tomato",
                 label="Crop Type"
             )
@@ -144,4 +143,4 @@ with gr.Blocks(title="Smart Crop Disease Detector", theme=gr.themes.Base()) as d
     )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=gr.themes.Base())
