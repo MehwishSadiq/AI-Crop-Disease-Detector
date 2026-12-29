@@ -36,7 +36,7 @@ jobs:
           rm -rf "$DEPLOY_DIR"
           mkdir -p "$DEPLOY_DIR/models"
           cp app.py cnn_classifier.py expert_engine.py requirements.txt README.md .gitattributes "$DEPLOY_DIR/"
-          cp models/crop_disease_model.h5 "$DEPLOY_DIR/models/"
+          cp models/crop_disease_model.keras "$DEPLOY_DIR/models/"
 
           cd "$DEPLOY_DIR"
           git init

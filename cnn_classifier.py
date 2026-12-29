@@ -38,30 +38,20 @@ class CropDiseaseClassifier:
     def __init__(self, model_path=None):
         if model_path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
+
+            # Prefer the clean native Keras format; the legacy H5 file is
+            # retained only as a compatibility fallback.
+            expected_path = os.path.join(script_dir, "models", "crop_disease_model.keras")
+            legacy_path = os.path.join(script_dir, "models", "crop_disease_model.h5")
             
-            # Step 1: Check the expected obvious path first
-            expected_path = os.path.join(script_dir, "models", "crop_disease_model.h5")
-            
-            # Step 2: If not in the exact expected path, search recursively for ANY .h5 file
             if not os.path.exists(expected_path):
-                print(f"[CNN] File not found at {expected_path}. Searching directories...")
-                found_h5 = None
-                for root, dirs, files in os.walk(script_dir):
-                    for file in files:
-                        if file.endswith(".h5"):
-                            found_h5 = os.path.join(root, file)
-                            break
-                    if found_h5:
-                        break
-                
-                if found_h5:
-                    model_path = found_h5
-                    print(f"[CNN] Automatically found alternative model file at: {model_path}")
-                else:
-                    raise FileNotFoundError(
-                        f"Model file not found anywhere in {script_dir}\n"
-                        f"Please ensure crop_disease_model.h5 is uploaded to the repository."
-                    )
+                expected_path = legacy_path
+
+            if not os.path.exists(expected_path):
+                raise FileNotFoundError(
+                    f"Model file not found in {script_dir}/models\n"
+                    "Please upload crop_disease_model.keras."
+                )
             else:
                 model_path = expected_path
 
