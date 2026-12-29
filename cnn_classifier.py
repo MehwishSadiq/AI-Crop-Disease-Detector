@@ -38,45 +38,16 @@ class CropDiseaseClassifier:
     def __init__(self, model_path=None):
         if model_path is None:
             script_dir = os.path.dirname(os.path.abspath(__file__))
-
-            # Prefer the clean native Keras format; the legacy H5 file is
-            # retained only as a compatibility fallback.
-            expected_path = os.path.join(script_dir, "models", "crop_disease_model.weights.h5")
-            legacy_path = os.path.join(script_dir, "models", "crop_disease_model.keras")
-            
-            if not os.path.exists(expected_path):
-                expected_path = legacy_path
-
+            expected_path = os.path.join(script_dir, "models", "crop_disease_model.h5")
             if not os.path.exists(expected_path):
                 raise FileNotFoundError(
                     f"Model file not found in {script_dir}/models\n"
-                    "Please upload crop_disease_model.weights.h5."
+                    "Please upload crop_disease_model.h5."
                 )
-            else:
-                model_path = expected_path
+            model_path = expected_path
 
         print(f"[CNN] Loading model from: {model_path}")
-        if model_path.endswith(".weights.h5"):
-            base_model = tf.keras.applications.MobileNetV2(
-                input_shape=(IMG_SIZE, IMG_SIZE, 3),
-                include_top=False,
-                weights=None,
-            )
-            base_model.trainable = True
-            inputs = tf.keras.Input(shape=(IMG_SIZE, IMG_SIZE, 3))
-            x = base_model(inputs, training=False)
-            x = tf.keras.layers.GlobalAveragePooling2D(name="global_average_pooling2d")(x)
-            x = tf.keras.layers.Dropout(0.3, name="dropout")(x)
-            x = tf.keras.layers.Dense(128, activation="relu", name="dense")(x)
-            x = tf.keras.layers.Dropout(0.2, name="dropout_1")(x)
-            outputs = tf.keras.layers.Dense(
-                len(CLASS_NAMES), activation="softmax", name="dense_1"
-            )(x)
-            self.model = tf.keras.Model(inputs=inputs, outputs=outputs)
-            self.model.load_weights(model_path)
-        else:
-            self.model = tf.keras.models.load_model(model_path)
-
+        self.model = tf.keras.models.load_model(model_path)
         print(f"[CNN] Model loaded successfully. Input shape: {self.model.input_shape}")
         model_outputs = int(self.model.output_shape[-1])
         if model_outputs != len(CLASS_NAMES):
