@@ -1,0 +1,49 @@
+name: Deploy to Hugging Face Space
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Install Git LFS
+        run: git lfs install
+
+      - name: Deploy to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Repository secret HF_TOKEN is missing."
+            exit 1
+          fi
+
+          SPACE_REPO="Mehwish213/AI-Crop-Disease-Detector"
+          DEPLOY_DIR="../hf-space"
+
+          rm -rf "$DEPLOY_DIR"
+          mkdir -p "$DEPLOY_DIR/models"
+
+          cp app.py cnn_classifier.py expert_engine.py requirements.txt README.md .gitattributes "$DEPLOY_DIR/"
+          cp models/crop_disease_model.h5 "$DEPLOY_DIR/models/"
+
+          cd "$DEPLOY_DIR"
+          git init
+          git lfs install
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add .
+          git commit -m "Deploy AI Crop Disease Detector"
+          git remote add huggingface "https://Mehwish213:${HF_TOKEN}@huggingface.co/spaces/${SPACE_REPO}"
+          git push huggingface HEAD:main --force
