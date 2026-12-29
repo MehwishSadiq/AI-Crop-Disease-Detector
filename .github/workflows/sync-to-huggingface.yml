@@ -30,7 +30,8 @@ jobs:
           fi
 
           SPACE_REPO="${HF_SPACE_REPO:-MehwishSadiq/AI-Crop-Disease-Detector}"
+          HF_USERNAME="${SPACE_REPO%%/*}"
           echo "Syncing to $SPACE_REPO"
 
-          git remote add huggingface "https://huggingface:${HF_TOKEN}@huggingface.co/spaces/${SPACE_REPO}"
+          git remote add huggingface "https://${HF_USERNAME}:${HF_TOKEN}@huggingface.co/spaces/${SPACE_REPO}"
           git push huggingface HEAD:main --force
