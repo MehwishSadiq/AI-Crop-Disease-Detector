@@ -2,6 +2,11 @@ import gradio as gr
 from cnn_classifier import CropDiseaseClassifier
 from expert_engine import CropDiseaseExpert
 
+try:
+    import spaces
+except ImportError:
+    spaces = None
+
 # Initialize our AI modules
 expert_loaded = False
 classifier_loaded = False
@@ -104,6 +109,10 @@ def diagnose(image_path, crop_type, growth_stage, weather):
             
     except Exception as e:
         return f"❌ **Error during diagnosis:**\n{str(e)}"
+
+
+if spaces is not None:
+    diagnose = spaces.GPU(duration=60)(diagnose)
 
 # Layout
 with gr.Blocks(title="Smart Crop Disease Detector") as demo:
