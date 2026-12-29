@@ -2,6 +2,14 @@ import gradio as gr
 from cnn_classifier import CropDiseaseClassifier
 from expert_engine import CropDiseaseExpert
 
+try:
+    import spaces
+
+    gpu = spaces.GPU(duration=60)
+except ImportError:
+    def gpu(func):
+        return func
+
 # Initialize our AI modules
 expert_loaded = False
 classifier_loaded = False
@@ -21,6 +29,7 @@ except Exception as e:
     print(f"[ERROR] CNN classifier failed to load: {e}")
 
 
+@gpu
 def diagnose(image_path, crop_type, growth_stage, weather):
     """Gradio prediction function mapping inputs to the pipeline."""
     if not image_path:
