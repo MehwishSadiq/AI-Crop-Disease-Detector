@@ -14,8 +14,6 @@ class CropDiseaseExpert:
             "potato_late_blight": ("potato", "Devastating fungal disease causing dark water-soaked patches that destroy tubers", "fast"),
             "corn_common_rust": ("corn", "Fungal disease producing small reddish-brown pustules on both leaf surfaces", "moderate"),
             "corn_northern_leaf_blight": ("corn", "Fungal disease causing long elliptical gray-green lesions on corn leaves", "slow"),
-            "wheat_leaf_rust": ("wheat", "Fungal disease causing small orange-brown pustules scattered on wheat leaves", "fast"),
-            "wheat_septoria": ("wheat", "Fungal disease causing tan lesions with dark borders on wheat leaves", "moderate"),
             "healthy": ("any", "No disease detected", "none")
         }
 
@@ -56,16 +54,6 @@ class CropDiseaseExpert:
                 ("strobilurin_fungicide", "Apply strobilurin-based fungicide at first sign of gray-green lesions", "Every 14 days"),
                 ("remove_crop_debris", "Remove and destroy all corn residue after harvest to eliminate overwintering fungus", "After harvest"),
                 ("crop_rotation", "Rotate corn with non-grass crops for at least one season", "Next planting season")
-            ],
-            "wheat_leaf_rust": [
-                ("propiconazole_spray", "Apply propiconazole fungicide immediately to slow rust spread across the field", "Every 10-14 days"),
-                ("tebuconazole_spray", "Apply tebuconazole as an alternative systemic fungicide for rust control", "Every 10-14 days"),
-                ("resistant_varieties", "Switch to rust-resistant wheat cultivars for the next sowing", "Next planting season")
-            ],
-            "wheat_septoria": [
-                ("azoxystrobin_spray", "Apply azoxystrobin fungicide to control septoria leaf blotch spread", "Every 14 days"),
-                ("remove_crop_debris", "Remove and burn infected wheat stubble after harvest", "After harvest"),
-                ("seed_treatment", "Use treated seeds with fungicide coating for next planting season", "Next planting season")
             ]
         }
 
@@ -77,9 +65,6 @@ class CropDiseaseExpert:
             "mancozeb_spray": ["seedling", "vegetative", "flowering"],
             "triazole_fungicide": ["vegetative", "flowering"],
             "strobilurin_fungicide": ["vegetative", "flowering"],
-            "propiconazole_spray": ["vegetative", "flowering"],
-            "tebuconazole_spray": ["vegetative", "flowering"],
-            "azoxystrobin_spray": ["vegetative", "flowering"],
             "fungicide_spray": ["vegetative", "flowering"],
             "remove_infected_leaves": ["seedling", "vegetative", "flowering", "harvest"],
             "remove_infected_foliage": ["seedling", "vegetative", "flowering", "harvest"],
@@ -90,8 +75,7 @@ class CropDiseaseExpert:
             "harvest_early": ["harvest"],
             "crop_rotation": ["seedling", "vegetative", "flowering", "harvest"],
             "resistant_varieties": ["seedling", "vegetative", "flowering", "harvest"],
-            "remove_crop_debris": ["harvest"],
-            "seed_treatment": ["seedling", "vegetative", "flowering", "harvest"]
+            "remove_crop_debris": ["harvest"]
         }
 
         # Preventions: {Disease: {(Weather): (Action, Reason)}}
@@ -122,14 +106,6 @@ class CropDiseaseExpert:
             },
             "corn_northern_leaf_blight": {
                 "wet": ("Apply preventive strobilurin spray to nearby corn plantings", "Cool wet weather drives northern leaf blight epidemics")
-            },
-            "wheat_leaf_rust": {
-                "wet": ("Apply preventive propiconazole spray to entire wheat field", "Wet conditions cause explosive wheat rust spread across fields"),
-                "normal": ("Scout field borders first as rust often enters from edges", "Rust spores can travel long distances on wind")
-            },
-            "wheat_septoria": {
-                "wet": ("Apply preventive azoxystrobin to wheat fields in the area", "Septoria thrives in prolonged wet and cool conditions"),
-                "normal": ("Monitor lower leaves where septoria typically appears first", "Moderate conditions can support septoria development")
             }
         }
 

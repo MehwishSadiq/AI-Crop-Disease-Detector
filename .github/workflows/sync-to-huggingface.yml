@@ -1,0 +1,36 @@
+name: Sync to Hugging Face Space
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  sync-to-huggingface:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Configure Git LFS
+        run: git lfs install
+
+      - name: Push project to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Repository secret HF_TOKEN is missing."
+            exit 1
+          fi
+
+          SPACE_REPO="${HF_SPACE_REPO:-MehwishSadiq/AI-Crop-Disease-Detector}"
+          echo "Syncing to $SPACE_REPO"
+
+          git remote add huggingface "https://huggingface:${HF_TOKEN}@huggingface.co/spaces/${SPACE_REPO}"
+          git push huggingface HEAD:main --force
